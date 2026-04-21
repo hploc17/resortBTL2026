@@ -5,10 +5,6 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  if (!user) {
-    return null;
-  }
-
   const handleLogout = async () => {
     await logout();
     navigate("/login");
@@ -19,12 +15,16 @@ export default function Navbar() {
       <div className="navbar-brand">
         <div>
           <h1>Resort Booking</h1>
-          <p>{user.role === "admin" ? "Quản trị hệ thống" : "Khách hàng đã đăng nhập"}</p>
+          <p>{!user ? "Khách viếng thăm" : user.role === "admin" ? "Quản trị hệ thống" : "Khách hàng đã đăng nhập"}</p>
         </div>
       </div>
 
       <nav className="navbar-links">
-        {user.role === "admin" ? (
+        {!user ? (
+          <>
+            <NavLink to="/rooms">Danh sách phòng</NavLink>
+          </>
+        ) : user.role === "admin" ? (
           <>
             <NavLink to="/admin">Dashboard</NavLink>
             <NavLink to="/admin/rooms">Quản lý phòng</NavLink>
@@ -42,13 +42,26 @@ export default function Navbar() {
       </nav>
 
       <div className="navbar-user">
-        <div>
-          <strong>{user.fullName}</strong>
-          <span>{user.email}</span>
-        </div>
-        <button className="button secondary small" onClick={handleLogout}>
-          Đăng xuất
-        </button>
+        {!user ? (
+          <div style={{ display: "flex", gap: "10px" }}>
+            <button className="button secondary small" onClick={() => navigate("/login")}>
+              Đăng nhập
+            </button>
+            <button className="button small" onClick={() => navigate("/register")}>
+              Đăng ký
+            </button>
+          </div>
+        ) : (
+          <>
+            <div>
+              <strong>{user.fullName}</strong>
+              <span>{user.email}</span>
+            </div>
+            <button className="button secondary small" onClick={handleLogout}>
+              Đăng xuất
+            </button>
+          </>
+        )}
       </div>
     </header>
   );

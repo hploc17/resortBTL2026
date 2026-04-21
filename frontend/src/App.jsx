@@ -57,19 +57,11 @@ export default function App() {
 
           <Route
             path="/"
-            element={
-              <ProtectedRoute>
-                <HomeRedirect />
-              </ProtectedRoute>
-            }
+            element={<HomeRedirect />}
           />
           <Route
             path="/rooms"
-            element={
-              <ProtectedRoute>
-                <RoomsPage />
-              </ProtectedRoute>
-            }
+            element={<RoomsPage />}
           />
           <Route
             path="/my-bookings"

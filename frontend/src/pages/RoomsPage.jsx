@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../api.js";
 import { useAuth } from "../context/AuthContext.jsx";
+
 import { formatCurrency, getErrorMessage } from "../utils.js";
 
 const initialBookingState = {
@@ -12,6 +14,7 @@ const initialBookingState = {
 
 export default function RoomsPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -81,7 +84,7 @@ export default function RoomsPage() {
       <section className="page-header">
         <div>
           <h2>Danh sách phòng</h2>
-          <p>{user.role === "admin" ? "Admin xem nhanh tình trạng phòng" : "Chọn phòng và đặt trực tiếp sau khi đăng nhập"}</p>
+          <p>{user?.role === "admin" ? "Admin xem nhanh tình trạng phòng" : "Chọn phòng và đặt trực tiếp"}</p>
         </div>
       </section>
 
@@ -135,8 +138,14 @@ export default function RoomsPage() {
               <span>Tiện ích: {room.amenities?.join(", ") || "-"}</span>
             </div>
 
-            {user.role !== "admin" && room.status === "available" && (
-              <button className="button" onClick={() => setSelectedRoom(room)}>
+            {(!user || user.role !== "admin") && room.status === "available" && (
+              <button className="button" onClick={() => {
+                if (!user) {
+                  navigate("/login");
+                } else {
+                  setSelectedRoom(room);
+                }
+              }}>
                 Đặt phòng này
               </button>
             )}
@@ -146,7 +155,7 @@ export default function RoomsPage() {
 
       {!filteredRooms.length && <div className="empty-state">Không có phòng phù hợp với bộ lọc hiện tại.</div>}
 
-      {selectedRoom && user.role !== "admin" && (
+      {selectedRoom && user && user.role !== "admin" && (
         <section className="panel booking-panel">
           <div className="section-title-row">
             <div>
